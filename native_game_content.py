@@ -22,7 +22,9 @@ def _slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:48] or "dark-realm"
 
 def _seed(prompt, seed=None):
-    raw = str(seed) if seed is not None else prompt
+    if seed is None:
+        return random.SystemRandom().randrange(1, 2**63)
+    raw = str(seed)
     return int(hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16], 16)
 
 def _unique(rng, values, n):
