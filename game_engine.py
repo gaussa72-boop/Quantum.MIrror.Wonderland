@@ -70,9 +70,12 @@ class QuantumGameEngine:
             files["mod/README.md"] = "# Generated Mod\n\nConnect this adapter to the target game's documented mod API.\n"
         elif kind == "dlc":
             files["dlc/content.json"] = json.dumps({"id": name + "-dlc", "type": "dlc", "title": name.replace("-", " ").title(), "idea": prompt, "content": ["new area", "new quest", "new rewards"]}, indent=2)
-        from native_game_content import generate_dark_realm\n        from native_web_runtime import files as web_runtime_files
+        from native_game_content import generate_dark_realm,
+        from native_web_runtime import files as web_runtime_files
         world = generate_dark_realm(prompt, kind=kind, seed=seed, quality=quality)
         seed = world["seed"]
+        if target == "web":
+            files.update(web_runtime_files())
         files["runtime/native_ai_runtime.py"] = Path(__file__).with_name("native_ai_runtime.py").read_text(encoding="utf-8")
         files["world/astralis_world.json"] = json.dumps(world, ensure_ascii=False, indent=2)
         files["ai/npc_profiles.json"] = json.dumps(world["characters"]["npcs"], ensure_ascii=False, indent=2)
