@@ -40,7 +40,7 @@ class QuantumGameEngine:
             raise GameGenerationError("Generated file path is unsafe.")
         return path
 
-    def _fallback(self, prompt: str, target: str, kind: str) -> dict[str, Any]:
+    def _fallback(self, prompt: str, target: str, kind: str, seed=None, quality='4k_ultra') -> dict[str, Any]:
         name = self._safe_name("-".join(prompt.split()[:4]))
         if target == "godot":
             files = {
@@ -70,7 +70,26 @@ class QuantumGameEngine:
             files["mod/README.md"] = "# Generated Mod\n\nConnect this adapter to the target game's documented mod API.\n"
         elif kind == "dlc":
             files["dlc/content.json"] = json.dumps({"id": name + "-dlc", "type": "dlc", "title": name.replace("-", " ").title(), "idea": prompt, "content": ["new area", "new quest", "new rewards"]}, indent=2)
-        return {"name": name, "description": f"Generated {kind} scaffold for {target}.", "files": [{"path": p, "content": c} for p, c in files.items()], "next_steps": ["Open the project in the target engine.", "Replace placeholders with original assets.", "Run the project's tests/build pipeline."], "test_plan": ["Validate the project opens.", "Run the main scene/build.", "Verify the generated feature described in the prompt."]}
+        from native_game_content import generate_dark_realm
+        world = generate_dark_realm(prompt, kind=kind, seed=seed, quality=quality)
+        files["world/astralis_world.json"] = json.dumps(world, ensure_ascii=False, indent=2)
+        files["ai/npc_profiles.json"] = json.dumps(world["characters"]["npcs"], ensure_ascii=False, indent=2)
+        files["ai/pursuer_boss_profiles.json"] = json.dumps(world["characters"]["pursuer_bosses"], ensure_ascii=False, indent=2)
+        files["ai/final_boss_profile.json"] = json.dumps(world["characters"]["final_boss"], ensure_ascii=False, indent=2)
+        files["events/world_event_table.json"] = json.dumps(world["narrative"]["quests"] + world["narrative"]["cinematics"] + world["world"]["districts"], ensure_ascii=False, indent=2)
+        files["cinematics/sequence_briefs.json"] = json.dumps(world["narrative"]["cinematics"], ensure_ascii=False, indent=2)
+        files["mods/mod_api.json"] = json.dumps(world["mod_api"], ensure_ascii=False, indent=2)
+        files["design/GAME_BIBLE.md"] = (
+            f"# {name.replace('-', ' ').title()} — Game Bible\n\n"
+            f"**Generation seed:** {world['seed']}  \n**Kind:** {kind}  \n**Target:** {target}  \n"
+            f"**Quality target:** {quality} (specification only; not a rendered 4K build)\n\n"
+            "## Premise\n" + prompt + "\n\n"
+            "## World structure\nEight districts, four factions, dynamic routes, seeded weather and event schedules.\n\n"
+            "## Character simulation\nTwenty-four NPC profiles use individual personalities, relationship values, memory slots and bounded state-machine transitions.\n\n"
+            "## Pursuer encounters\nSix unique pursuer bosses plus a final collective entity. Each has a generated visual identity, arena profile, readable encounter phases and adaptive-but-fair behavior rules.\n\n"
+            "## Production note\nCinematic and 4K values are art-direction specifications. Original 3D assets, animation, audio, lighting and engine builds must still be produced and tested.\n"
+        )
+        return {"name": name, "description": f"Generated {kind} content package for {target}: 8 districts, 24 NPC profiles, 6 unique pursuer bosses, a final boss, quests, events and cinematic briefs.", "files": [{"path": p, "content": c} for p, c in files.items()], "next_steps": ["Open the project in the selected target engine.", "Connect the generated world data to gameplay and AI controllers.", "Create original 3D assets, animation, audio and cinematic sequences.", "Run engine builds, playtests and performance tests."], "test_plan": ["Validate all JSON content files against their schemas.", "Verify district, NPC, boss and quest references.", "Run NPC and boss state-machine simulations.", "Open the project in the target engine and test the main gameplay loop."]}
 
     def _validate(self, data: dict[str, Any], target: str, kind: str) -> dict[str, Any]:
         if not isinstance(data, dict) or not isinstance(data.get("files"), list):
@@ -95,14 +114,14 @@ class QuantumGameEngine:
             seen.add(path); files.append({"path": path, "content": content})
         return {"name": str(data.get("name") or "Quantum Generated Project"), "description": str(data.get("description") or ""), "files": files, "next_steps": list(data.get("next_steps") or []), "test_plan": list(data.get("test_plan") or []), "target": target, "kind": kind}
 
-    def generate(self, prompt: str, target: str = "web", kind: str = "game") -> dict[str, Any]:
+    def generate(self, prompt: str, target: str = "web", kind: str = "game", seed=None, quality: str = "4k_ultra") -> dict[str, Any]:
         prompt = (prompt or "").strip()
         target, kind = (target or "web").lower(), (kind or "game").lower()
         if len(prompt) < 3: raise GameGenerationError("Prompt is too short.")
         if len(prompt) > MAX_PROMPT: raise GameGenerationError("Prompt is too long.")
         if target not in ALLOWED_TARGETS: raise GameGenerationError("Unsupported target engine.")
         if kind not in ALLOWED_KINDS: raise GameGenerationError("Unsupported artifact type.")
-        data = self._fallback(prompt, target, kind)
+        data = self._fallback(prompt, target, kind, seed=seed, quality=quality)
         data = self._validate(data, target, kind)
         project_id = uuid.uuid4().hex[:12]
         root = self.output_dir / project_id
@@ -111,13 +130,13 @@ class QuantumGameEngine:
             destination = root / item["path"]
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(item["content"], encoding="utf-8")
-        manifest = {"id": project_id, "created_at": datetime.now(timezone.utc).isoformat(), "target": target, "kind": kind, "prompt": prompt, "files": [f["path"] for f in data["files"]]}
+        manifest = {"id": project_id, "created_at": datetime.now(timezone.utc).isoformat(), "target": target, "kind": kind, "prompt": prompt, "seed": seed, "files": [f["path"] for f in data["files"]]}
         (root / "quantum.manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
         zip_path = self.output_dir / f"{project_id}.zip"
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
             for item in root.rglob("*"):
                 if item.is_file(): archive.write(item, item.relative_to(root))
-        return {"id": project_id, "name": data["name"], "description": data["description"], "kind": kind, "target": target, "files": [f["path"] for f in data["files"]], "next_steps": data["next_steps"], "test_plan": data["test_plan"], "download": f"/api/generator/download/{project_id}"}
+        return {"id": project_id, "name": data["name"], "description": data["description"], "kind": kind, "target": target, "seed": seed, "files": [f["path"] for f in data["files"]], "next_steps": data["next_steps"], "test_plan": data["test_plan"], "download": f"/api/generator/download/{project_id}"}
 
     def download_path(self, project_id: str) -> Path:
         if not PROJECT_ID.fullmatch(project_id): raise GameGenerationError("Invalid project id.")
