@@ -70,7 +70,7 @@ class QuantumGameEngine:
             files["mod/README.md"] = "# Generated Mod\n\nConnect this adapter to the target game's documented mod API.\n"
         elif kind == "dlc":
             files["dlc/content.json"] = json.dumps({"id": name + "-dlc", "type": "dlc", "title": name.replace("-", " ").title(), "idea": prompt, "content": ["new area", "new quest", "new rewards"]}, indent=2)
-        from native_game_content import generate_dark_realm,
+        from native_game_content import generate_dark_realm
         from native_web_runtime import files as web_runtime_files
         world = generate_dark_realm(prompt, kind=kind, seed=seed, quality=quality)
         seed = world["seed"]
