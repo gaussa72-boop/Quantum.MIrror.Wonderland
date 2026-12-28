@@ -11,7 +11,7 @@ GENRES = {
 }
 
 def analyze_game_task(task, persona="ASTRALIS native game architect"):
-    clean = re.sub(r"\\s+", " ", str(task)).strip()
+    clean = re.sub(r"\s+", " ", str(task)).strip()
     low = clean.lower()
     genre = next((v for k, v in GENRES.items() if k in low), ("Interaktive Erfahrung", ["Steuerung", "Interaktion", "Progression", "Feedback"]))
     platforms = [p for p in ("web", "godot", "unity", "unreal") if p in low] or ["web"]
@@ -19,14 +19,14 @@ def analyze_game_task(task, persona="ASTRALIS native game architect"):
     if not systems:
         systems = ["Spielerschleife", "Weltinteraktion", "Progression"]
     answer = (
-        f"ASTRALIS – lokaler Entwurfsagent\\n\\nAuftrag: {clean[:1800]}\\n\\n"
-        f"Erkannter Schwerpunkt: {genre[0]}\\nZielplattform(en): {', '.join(platforms)}\\n"
-        f"Basissysteme: {', '.join(genre[1])}\\nErweiterte Systeme: {', '.join(systems)}\\n\\n"
-        "Produktionsschritte:\\n1. Konzept und Kern-Spielschleife festlegen.\\n"
-        "2. Spielsysteme als getrennte, testbare Module definieren.\\n"
-        "3. Welt-, Quest-, NPC-, Kampf- und Inventardaten erzeugen.\\n"
-        "4. Originale Platzhalter-Assets und Szenenstruktur anlegen.\\n"
-        "5. Build, Laufzeittests, Performance und Barrierefreiheit prüfen.\\n\\n"
+        f"ASTRALIS – lokaler Entwurfsagent\n\nAuftrag: {clean[:1800]}\n\n"
+        f"Erkannter Schwerpunkt: {genre[0]}\nZielplattform(en): {', '.join(platforms)}\n"
+        f"Basissysteme: {', '.join(genre[1])}\nErweiterte Systeme: {', '.join(systems)}\n\n"
+        "Produktionsschritte:\n1. Konzept und Kern-Spielschleife festlegen.\n"
+        "2. Spielsysteme als getrennte, testbare Module definieren.\n"
+        "3. Welt-, Quest-, NPC-, Kampf- und Inventardaten erzeugen.\n"
+        "4. Originale Platzhalter-Assets und Szenenstruktur anlegen.\n"
+        "5. Build, Laufzeittests, Performance und Barrierefreiheit prüfen.\n\n"
         "Grenze: Dieser lokale Agent erstellt strukturierte Entwürfe und regelbasierte Projektgerüste. "
         "Er ist kein trainiertes Foundation Model und erzeugt keine fotorealistischen AAA-Assets. "
         "Für echte Laufzeit-Builds werden die jeweilige Engine und ein Build-Runner benötigt."
