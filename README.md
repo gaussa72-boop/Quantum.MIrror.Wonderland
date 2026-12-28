@@ -3,10 +3,13 @@
 Kanonische Python-Game-Studio-Anwendung. Sie vereint das bestehende Quantum Game Studio, das Dark Mirror HTML5-Spiel und die modularen KI-Game-Mod-Generatoren.
 
 ## Integrierte Oberflächen
+- `/game_engine_ai.html` — ASTRALIS AI Game Engine Federation: zentrale Oberfläche mit Engine-Katalog, Projektbrief-Generator und Produktionspipeline
 - `/studio` — Game/DLC/Mod Blueprint und Projektgenerator
 - `/dark-mirror-game/` — integriertes HTML5-Canvas-Spiel
 - `/dark-mirror-game/ki-game-mod.html` — KI Game Mod Studio mit 12 Modulen
 - `/health` — Dienststatus
+
+Die ASTRALIS-Seite nutzt den vorhandenen `POST /api/chat/ai`-Endpunkt, um aus einer Spielidee einen strukturierten Game-Design- und Produktionsbrief zu erstellen. Diktieren nutzt die optionale Browser-Spracherkennung. Das erzeugt noch keinen kompilierten oder vollständigen Spiele-Build.
 
 ## KI Game Mod API
 - `GET /api/ki-game-mod/health`
@@ -32,6 +35,9 @@ gunicorn --bind 0.0.0.0:$PORT app:app
 ```
 
 Set `OPENAI_API_KEY` only in Render environment variables if the optional remote AI is required. Do not commit secrets. Target FPS and quality presets are goals, not hardware performance guarantees.
+
+## Federation and production contract
+See [docs/ASTRALIS_GAME_ENGINE_FEDERATION.md](docs/ASTRALIS_GAME_ENGINE_FEDERATION.md) and [docs/ASTRALIS_AI_GAME_STUDIO_FEDERATION.md](docs/ASTRALIS_AI_GAME_STUDIO_FEDERATION.md). These documents define the cross-engine architecture, AI agent roles, visual production requirements, testing and release gates. Runtime adapters and full production pipelines are not represented as complete until implemented and verified.
 
 ## Source lineage
 - `QUANTUM-MIRROR-DARK-WONDERLAND`: browser game and KI Game Mod frontend copied into `dark_mirror_game/`.
