@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);const promptEl=$('prompt');const status=$('status');
 const userId=()=>{let id=localStorage.getItem('qmw_user_id');if(!id){id='qmw_'+crypto.randomUUID();localStorage.setItem('qmw_user_id',id)}return id};
-const payload=()=>({user_id:userId(),prompt:promptEl.value.trim(),kind:$('kind').value,target:$('target').value,quality:$('quality').value,target_fps:Number($('fps').value),ray_tracing:$('rt').checked,hdr:$('hdr').checked,upscaling:$('upscale').checked,assets:$('assets').checked,tests:$('tests').checked});
+const payload=()=>({user_id:userId(),prompt:promptEl.value.trim(),kind:$('kind').value,target:$('target').value,quality:$('quality').value,target_fps:Number($('fps').value),ray_tracing:$('rt').checked,hdr:$('hdr').checked,upscaling:$('upscale').checked,assets:$('assets').checked,tests:$('tests').checked,seed:$('seed')?.value.trim()||null});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function busy(v,msg){$('plan').disabled=v;$('generate').disabled=v;$('topGenerate').disabled=v;status.textContent=msg}
 function syncKind(kind){$('kind').value=kind;document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind))}
