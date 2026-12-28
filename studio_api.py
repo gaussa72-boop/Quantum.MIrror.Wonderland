@@ -25,7 +25,7 @@ def register_studio_routes(app):
 
     @app.get('/api/generator/health')
     def generator_health():
-        return jsonify({'status': 'ready', 'ai_provider': 'openai' if os.getenv('OPENAI_API_KEY') else 'local-fallback', 'model': engine.model, 'targets': ['web', 'godot', 'unity', 'unreal'], 'artifacts': ['game', 'dlc', 'mod'], 'quality_presets': ['4k_ultra', '1440p_high', '1080p_balanced'], 'pipeline_v2': True, 'generation_billing': 'free'})
+        return jsonify({'status': 'ready', 'ai_provider': 'astralis-native', 'model': engine.model, 'targets': ['web', 'godot', 'unity', 'unreal'], 'artifacts': ['game', 'dlc', 'mod'], 'quality_presets': ['4k_ultra', '1440p_high', '1080p_balanced'], 'pipeline_v2': True, 'generation_billing': 'free'})
 
     @app.get('/api/credits/catalog')
     def credits_catalog():
