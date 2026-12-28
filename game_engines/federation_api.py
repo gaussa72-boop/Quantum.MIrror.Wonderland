@@ -17,6 +17,7 @@ ENGINES = [
     {"id":"lichtkrieger","name":"LICHTKRIEGER","kind":"game-content","repository":"gaussa72-boop/Lichtkrieger","url":"https://lichtkrieger-dark-mirror-realms.onrender.com","health_path":"/","adapter":"static-content-pending-game-api","capabilities":["realms","characters","combat-prototype"]},
     {"id":"dark-wonderland","name":"Quantum Mirror Dark Wonderland","kind":"game-content","repository":"gaussa72-boop/QUANTUM-MIRROR-DARK-WONDERLAND","url":"https://quantum-mirror-dark-wonderland-ejc3.onrender.com","health_path":"/","adapter":"static-content-pending-game-api","capabilities":["browser-game","mirror-world"]},
     {"id":"neuroforge","name":"Neuroforge Systems","kind":"creative-content","repository":"gaussa72-boop/Neuroforge","url":"https://neuroforge-2035.onrender.com","health_path":"/","adapter":"static-content-pending-game-api","capabilities":["creative-concepts","visual-direction"]}
+    {"id":"ultima-agent-intelligence","name":"ULTIMA Agent Intelligence","kind":"coordination-control-plane","repository":"gaussa72-boop/ultima-agent-intelligence","url":"https://ultima-agent-intelligence.onrender.com","health_path":"/","adapter":"coordination-ui-only-no-inference-api","capabilities":["agent-registry-ui","workflow-design","project-overview"]},
 ]
 
 GENERATION_PATHS = {
@@ -49,7 +50,7 @@ def _probe(engine):
 def register_game_engine_federation(app):
     @app.get("/api/game-engines/federation")
     def game_engine_federation():
-        return jsonify({"schema":"astralis.engine-federation.v1","primary":"quantum-mirror",
+        return jsonify({"schema":"astralis.engine-federation.v1","primary":"quantum-mirror","control_plane":{"name":"ULTIMA Agent Intelligence","url":"https://ultima-agent-intelligence.onrender.com","mode":"coordination-ui-only","execution_api_verified":False},
                         "strategy":"local-first; native generation with optional verified adapters",
                         "engines":ENGINES,"native_build_verified":False,
                         "note":"No OpenAI/OpenRouter calls are made. Remote projects are health-checked only until their independent API contracts are verified. Generated output is a native blueprint/scaffold, not a finished AAA build."})
