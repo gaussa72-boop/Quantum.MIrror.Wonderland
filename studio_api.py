@@ -141,7 +141,7 @@ def register_studio_routes(app):
             data = request.get_json(silent=True) or {}
             user_id = str(data.get('user_id', '')).strip() or 'guest'
             kind = data.get('kind', 'game')
-            result = engine.generate(data.get('prompt', ''), data.get('target', 'web'), kind)
+            result = engine.generate(data.get('prompt', ''), data.get('target', 'web'), kind, seed=data.get('seed'), quality=data.get('quality', '4k_ultra'))
             result.update({'user_id': user_id, 'credits_charged': 0, 'credits_remaining': None, 'generation_cost': 0, 'billing': 'free', 'quality': data.get('quality', '4k_ultra'), 'target_fps': int(data.get('target_fps', 120)), 'pipeline_version': '2.0'})
             result['render_profile'] = profile_for(result['target'], result['quality'])
             result['blueprint'] = orchestrator.build_blueprint(data.get('prompt', ''), result['target'], result['kind'], result['quality'])
