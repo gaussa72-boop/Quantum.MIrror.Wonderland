@@ -1,15 +1,10 @@
 """Quantum Game Engine: prompt-to-game, DLC and mod generation."""
 from __future__ import annotations
 
-import json, os, re, uuid, zipfile
+import json, re, uuid, zipfile
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
-
-try:
-    from openai import OpenAI
-except Exception:  # optional dependency for local fallback mode
-    OpenAI = None
 
 SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
 PROJECT_ID = re.compile(r"^[a-f0-9]{12}$")
@@ -24,11 +19,11 @@ class GameGenerationError(Exception):
     """Expected, user-facing generation error."""
 
 class QuantumGameEngine:
-    """Engine-agnostic generator with an optional OpenAI-backed code architect."""
+    """Engine-agnostic local template generator; no hosted model dependency."""
     def __init__(self, output_dir: str = "generated_games"):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        self.model = os.getenv("OPENAI_MODEL", "gpt-5.6-sol")
+        self.model = "native-template-v1"
 
     @staticmethod
     def _safe_name(value: str, default: str = "quantum-game") -> str:
@@ -44,32 +39,6 @@ class QuantumGameEngine:
         if ".." in parts or "\x00" in path:
             raise GameGenerationError("Generated file path is unsafe.")
         return path
-
-    def _system_prompt(self) -> str:
-        return """You are Quantum AI Game Studio, a senior game architect, gameplay programmer and technical designer.
-Transform the user's idea into an ORIGINAL, coherent, runnable game, DLC or mod project.
-Return ONLY JSON with this exact shape:
-{"name":string,"description":string,"files":[{"path":string,"content":string}],"next_steps":[string],"test_plan":[string]}
-Rules: relative paths only; no '..', absolute paths, secrets, credentials, private keys, malware, destructive shell commands, copyrighted game assets or instructions to bypass another game's protections. Use original placeholder assets. For mods, create an engine-neutral adapter/API boundary unless a target modding API is explicitly supplied. For DLC, create content manifests and integration points. Keep code focused and runnable. Maximum 80 files."""
-
-    def _llm(self, prompt: str, target: str, kind: str) -> dict[str, Any] | None:
-        key = os.getenv("OPENAI_API_KEY")
-        if not key or OpenAI is None:
-            return None
-        client = OpenAI(api_key=key)
-        request = f"Target: {target}\nArtifact type: {kind}\nUser idea:\n{prompt}"
-        try:
-            response = client.responses.create(
-                model=self.model,
-                instructions=self._system_prompt(),
-                input=request,
-            )
-            text = getattr(response, "output_text", "")
-            data = json.loads(text)
-            return data if isinstance(data, dict) else None
-        except Exception:
-            # A generation failure must never expose provider credentials or a traceback.
-            return None
 
     def _fallback(self, prompt: str, target: str, kind: str) -> dict[str, Any]:
         name = self._safe_name("-".join(prompt.split()[:4]))
@@ -133,7 +102,7 @@ Rules: relative paths only; no '..', absolute paths, secrets, credentials, priva
         if len(prompt) > MAX_PROMPT: raise GameGenerationError("Prompt is too long.")
         if target not in ALLOWED_TARGETS: raise GameGenerationError("Unsupported target engine.")
         if kind not in ALLOWED_KINDS: raise GameGenerationError("Unsupported artifact type.")
-        data = self._llm(prompt, target, kind) or self._fallback(prompt, target, kind)
+        data = self._fallback(prompt, target, kind)
         data = self._validate(data, target, kind)
         project_id = uuid.uuid4().hex[:12]
         root = self.output_dir / project_id
